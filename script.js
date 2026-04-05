@@ -86,6 +86,16 @@ function showError(elementId, message) {
   el.classList.remove("hidden");
 }
 
+function announce(message) {
+  const announcer = document.getElementById("aria-announcer");
+  if (announcer) {
+    announcer.textContent = "";
+    setTimeout(() => {
+      announcer.textContent = message;
+    }, 100);
+  }
+}
+
 function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -972,6 +982,9 @@ function showQuestion() {
   answered = false;
   const question = currentQuestions[currentQuestion];
 
+  const questionCounterText = `${currentQuestion + 1} of ${
+    currentQuestions.length
+  }`;
   document.getElementById("question-counter").textContent = `${
     currentQuestion + 1
   } / ${currentQuestions.length}`;
@@ -982,6 +995,8 @@ function showQuestion() {
   document.getElementById(
     "category-badge"
   ).textContent = `${question.icon} ${question.category}`;
+
+  announce(`Question ${questionCounterText}: ${question.question}`);
 
   const optionsContainer = document.getElementById("options-container");
   optionsContainer.innerHTML = "";
@@ -1026,10 +1041,16 @@ function selectAnswer(index, button) {
     }
   });
 
-  if (index === question.correct) {
+  const isCorrect = index === question.correct;
+  if (isCorrect) {
     score++;
     document.getElementById("score-display").textContent = score;
   }
+
+  const feedback = isCorrect
+    ? `Correct! ${question.options[index]}`
+    : `Incorrect. The correct answer is ${question.options[question.correct]}`;
+  announce(feedback);
 
   document.getElementById("next-btn").classList.remove("hidden");
   document.getElementById("next-btn").textContent =
@@ -1101,6 +1122,10 @@ function showResults() {
 
     document.getElementById("result-message").textContent = message;
     document.getElementById("result-subtitle").textContent = subtitle;
+
+    announce(
+      `${message} ${subtitle}. Your score is ${score} out of ${currentQuestions.length}.`
+    );
   }, 300);
 }
 
