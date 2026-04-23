@@ -86,6 +86,16 @@ function showError(elementId, message) {
   el.classList.remove("hidden");
 }
 
+function announce(message) {
+  const announcer = document.getElementById("aria-announcer");
+  if (announcer) {
+    announcer.textContent = "";
+    setTimeout(() => {
+      announcer.textContent = message;
+    }, 100);
+  }
+}
+
 function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -913,6 +923,17 @@ function setCategory(category) {
     .forEach((btn) => btn.classList.remove("active"));
   event.currentTarget.classList.add("active");
   updateQuizInfo();
+
+  const categoryName =
+    category === "all" ? "All Categories" : questionBank[category].name;
+  const available =
+    category === "all"
+      ? Object.values(questionBank).reduce(
+          (acc, cat) => acc + cat.questions.length,
+          0
+        )
+      : questionBank[category].questions.length;
+  announce(`Selected ${categoryName}. ${available} questions available.`);
 }
 
 function setQuestionCount(count) {
@@ -923,6 +944,7 @@ function setQuestionCount(count) {
   event.currentTarget.classList.add("active");
   document.getElementById("selected-count").textContent = count;
   updateQuizInfo();
+  announce(`Quiz length set to ${count} questions.`);
 }
 
 function updateQuizInfo() {
@@ -983,6 +1005,12 @@ function showQuestion() {
     "category-badge"
   ).textContent = `${question.icon} ${question.category}`;
 
+  announce(
+    `Question ${currentQuestion + 1} of ${currentQuestions.length}: ${
+      question.question
+    }`
+  );
+
   const optionsContainer = document.getElementById("options-container");
   optionsContainer.innerHTML = "";
 
@@ -1029,6 +1057,11 @@ function selectAnswer(index, button) {
   if (index === question.correct) {
     score++;
     document.getElementById("score-display").textContent = score;
+    announce(`Correct! ${question.options[index]}`);
+  } else {
+    announce(
+      `Incorrect. The correct answer is ${question.options[question.correct]}`
+    );
   }
 
   document.getElementById("next-btn").classList.remove("hidden");
@@ -1101,6 +1134,9 @@ function showResults() {
 
     document.getElementById("result-message").textContent = message;
     document.getElementById("result-subtitle").textContent = subtitle;
+    announce(
+      `${message} ${subtitle}. Your score is ${score} out of ${currentQuestions.length}.`
+    );
   }, 300);
 }
 
