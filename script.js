@@ -67,10 +67,14 @@ function togglePassword(inputId) {
 function selectOccupation(occupation) {
   selectedOccupation = occupation;
   document.getElementById("signup-occupation").value = occupation;
-  document
-    .querySelectorAll(".occupation-option")
-    .forEach((btn) => btn.classList.remove("selected"));
-  event.currentTarget.classList.add("selected");
+  document.querySelectorAll(".occupation-option").forEach((btn) => {
+    btn.classList.remove("selected");
+    btn.setAttribute("aria-pressed", "false");
+  });
+  const currentBtn = event.currentTarget;
+  currentBtn.classList.add("selected");
+  currentBtn.setAttribute("aria-pressed", "true");
+  announce(`Selected occupation: ${occupation}`);
 }
 
 function clearErrors() {
@@ -84,6 +88,16 @@ function showError(elementId, message) {
   const el = document.getElementById(elementId);
   el.textContent = message;
   el.classList.remove("hidden");
+}
+
+function announce(message) {
+  const announcer = document.getElementById("aria-announcer");
+  if (announcer) {
+    announcer.textContent = "";
+    setTimeout(() => {
+      announcer.textContent = message;
+    }, 100);
+  }
 }
 
 function validateEmail(email) {
@@ -910,19 +924,41 @@ function setCategory(category) {
   selectedCategory = category;
   document
     .querySelectorAll("#category-grid .cred-select-option")
-    .forEach((btn) => btn.classList.remove("active"));
-  event.currentTarget.classList.add("active");
+    .forEach((btn) => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
+    });
+  const currentBtn = event.currentTarget;
+  currentBtn.classList.add("active");
+  currentBtn.setAttribute("aria-pressed", "true");
   updateQuizInfo();
+
+  const categoryName =
+    category === "all" ? "All Categories" : questionBank[category].name;
+  const available =
+    category === "all"
+      ? Object.values(questionBank).reduce(
+          (sum, cat) => sum + cat.questions.length,
+          0
+        )
+      : questionBank[category].questions.length;
+  announce(`Selected ${categoryName}. ${available} questions available.`);
 }
 
 function setQuestionCount(count) {
   selectedQuestionCount = count;
   document
     .querySelectorAll("#question-count-grid .cred-select-option")
-    .forEach((btn) => btn.classList.remove("active"));
-  event.currentTarget.classList.add("active");
+    .forEach((btn) => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
+    });
+  const currentBtn = event.currentTarget;
+  currentBtn.classList.add("active");
+  currentBtn.setAttribute("aria-pressed", "true");
   document.getElementById("selected-count").textContent = count;
   updateQuizInfo();
+  announce(`Set question count to ${count}`);
 }
 
 function updateQuizInfo() {
@@ -972,9 +1008,11 @@ function showQuestion() {
   answered = false;
   const question = currentQuestions[currentQuestion];
 
-  document.getElementById("question-counter").textContent = `${
-    currentQuestion + 1
-  } / ${currentQuestions.length}`;
+  const total = currentQuestions.length;
+  const current = currentQuestion + 1;
+  announce(`Question ${current} of ${total}: ${question.question}`);
+
+  document.getElementById("question-counter").textContent = `${current} / ${total}`;
   document.getElementById("progress-bar").style.width = `${
     ((currentQuestion + 1) / currentQuestions.length) * 100
   }%`;
@@ -1029,6 +1067,9 @@ function selectAnswer(index, button) {
   if (index === question.correct) {
     score++;
     document.getElementById("score-display").textContent = score;
+    announce(`Correct! ${question.options[index]}`);
+  } else {
+    announce(`Incorrect. The correct answer is ${question.options[question.correct]}`);
   }
 
   document.getElementById("next-btn").classList.remove("hidden");
@@ -1101,6 +1142,9 @@ function showResults() {
 
     document.getElementById("result-message").textContent = message;
     document.getElementById("result-subtitle").textContent = subtitle;
+    announce(
+      `Quiz complete! Your final score is ${score} out of ${currentQuestions.length}. ${message} ${subtitle}`
+    );
   }, 300);
 }
 
