@@ -465,6 +465,19 @@ body {
   color: rgba(255, 255, 255, 0.7);
 }
 
+/* Accessibility: Visually hidden but available to screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
 /* Accessibility: Focus visible styles */
 button:focus-visible,
 .cred-input:focus-visible,
