@@ -86,6 +86,16 @@ function showError(elementId, message) {
   el.classList.remove("hidden");
 }
 
+function announce(message) {
+  const announcer = document.getElementById("aria-announcer");
+  if (announcer) {
+    announcer.textContent = "";
+    setTimeout(() => {
+      announcer.textContent = message;
+    }, 100);
+  }
+}
+
 function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -983,12 +993,15 @@ function showQuestion() {
     "category-badge"
   ).textContent = `${question.icon} ${question.category}`;
 
+  announce(`Question ${currentQuestion + 1} of ${currentQuestions.length}: ${question.question}`);
+
   const optionsContainer = document.getElementById("options-container");
   optionsContainer.innerHTML = "";
 
   question.options.forEach((option, index) => {
     const button = document.createElement("button");
     button.className = "cred-option w-full p-4 rounded-2xl text-left";
+    button.setAttribute("aria-pressed", "false");
     button.innerHTML = `
           <span class="flex items-center gap-3">
               <span class="option-letter">${String.fromCharCode(
@@ -1013,6 +1026,7 @@ function showQuestion() {
 function selectAnswer(index, button) {
   if (answered) return;
   answered = true;
+  button.setAttribute("aria-pressed", "true");
 
   const question = currentQuestions[currentQuestion];
   userAnswers[currentQuestion] = index;
@@ -1029,6 +1043,9 @@ function selectAnswer(index, button) {
   if (index === question.correct) {
     score++;
     document.getElementById("score-display").textContent = score;
+    announce(`Correct! ${question.options[index]}`);
+  } else {
+    announce(`Incorrect. The correct answer was ${question.options[question.correct]}`);
   }
 
   document.getElementById("next-btn").classList.remove("hidden");
@@ -1101,6 +1118,7 @@ function showResults() {
 
     document.getElementById("result-message").textContent = message;
     document.getElementById("result-subtitle").textContent = subtitle;
+    announce(`Quiz complete. ${message} Your final score is ${score} out of ${currentQuestions.length}.`);
   }, 300);
 }
 
