@@ -5,3 +5,7 @@
 ## 2025-05-15 - Quiz Keyboard Navigation
 **Learning:** Adding global keyboard shortcuts (like Enter for navigation) can cause double-triggering when focus is explicitly moved to a button that already handles that key natively.
 **Action:** Use `e.preventDefault()` in global key listeners and handle actions explicitly, or rely solely on focus management if standard button behavior suffices.
+
+## 2025-05-16 - ARIA Announcer for Dynamic Quiz State
+**Learning:** In Single Page Applications where UI state is managed by toggling visibility (e.g., 'hidden' class), screen readers often miss context changes; implement a central ARIA live region that clears and resets content to ensure dynamic state changes are vocalized.
+**Action:** Use a visually hidden `#aria-announcer` with `aria-live="polite"` and an `announce()` helper that clears text before updating to ensure consecutive identical updates are triggered.
