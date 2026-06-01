@@ -84,6 +84,24 @@ function showError(elementId, message) {
   const el = document.getElementById(elementId);
   el.textContent = message;
   el.classList.remove("hidden");
+
+  // Trigger shake on the parent card
+  const card = el.closest(".cred-card");
+  if (card) {
+    card.classList.remove("shake");
+    void card.offsetWidth; // Force reflow
+    card.classList.add("shake");
+  }
+}
+
+function announce(message) {
+  const announcer = document.getElementById("aria-announcer");
+  if (announcer) {
+    announcer.textContent = "";
+    setTimeout(() => {
+      announcer.textContent = message;
+    }, 100);
+  }
 }
 
 function validateEmail(email) {
@@ -122,14 +140,7 @@ function handleSignup(event) {
     hasError = true;
   }
 
-  if (hasError) {
-    document.getElementById("signup-form").classList.add("shake");
-    setTimeout(
-      () => document.getElementById("signup-form").classList.remove("shake"),
-      300
-    );
-    return;
-  }
+  if (hasError) return;
 
   const users = JSON.parse(localStorage.getItem("quizUsers") || "[]");
   if (users.find((u) => u.email === email)) {
@@ -176,21 +187,11 @@ function handleLogin(event) {
 
   if (!user) {
     showError("login-error", "No account found with this email");
-    document.getElementById("login-form").classList.add("shake");
-    setTimeout(
-      () => document.getElementById("login-form").classList.remove("shake"),
-      300
-    );
     return;
   }
 
   if (user.password !== password) {
     showError("login-error", "Incorrect password");
-    document.getElementById("login-form").classList.add("shake");
-    setTimeout(
-      () => document.getElementById("login-form").classList.remove("shake"),
-      300
-    );
     return;
   }
 
@@ -1008,6 +1009,8 @@ function showQuestion() {
     const firstOption = optionsContainer.querySelector(".cred-option");
     if (firstOption) firstOption.focus();
   }, 350); // Delay to account for fade-in animation
+
+  announce(`Question ${currentQuestion + 1}: ${question.question}`);
 }
 
 function selectAnswer(index, button) {
@@ -1029,6 +1032,15 @@ function selectAnswer(index, button) {
   if (index === question.correct) {
     score++;
     document.getElementById("score-display").textContent = score;
+    announce(`Correct! ${question.options[index]}`);
+  } else {
+    const card = document.querySelector("#quiz-screen .cred-card");
+    if (card) {
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
+    }
+    announce(`Incorrect. The correct answer was ${question.options[question.correct]}`);
   }
 
   document.getElementById("next-btn").classList.remove("hidden");
@@ -1101,6 +1113,9 @@ function showResults() {
 
     document.getElementById("result-message").textContent = message;
     document.getElementById("result-subtitle").textContent = subtitle;
+    announce(
+      `Quiz complete. ${message} You scored ${score} out of ${currentQuestions.length}.`
+    );
   }, 300);
 }
 
