@@ -84,6 +84,17 @@ function showError(elementId, message) {
   const el = document.getElementById(elementId);
   el.textContent = message;
   el.classList.remove("hidden");
+  announce(message);
+}
+
+function announce(message) {
+  const announcer = document.getElementById("aria-announcer");
+  if (announcer) {
+    announcer.textContent = "";
+    setTimeout(() => {
+      announcer.textContent = message;
+    }, 100);
+  }
 }
 
 function validateEmail(email) {
@@ -1007,6 +1018,7 @@ function showQuestion() {
   setTimeout(() => {
     const firstOption = optionsContainer.querySelector(".cred-option");
     if (firstOption) firstOption.focus();
+    announce(`Question ${currentQuestion + 1}: ${question.question}`);
   }, 350); // Delay to account for fade-in animation
 }
 
@@ -1029,6 +1041,11 @@ function selectAnswer(index, button) {
   if (index === question.correct) {
     score++;
     document.getElementById("score-display").textContent = score;
+    announce(`Correct! ${question.options[index]}`);
+  } else {
+    announce(
+      `Incorrect. The correct answer was ${question.options[question.correct]}`
+    );
   }
 
   document.getElementById("next-btn").classList.remove("hidden");
@@ -1101,6 +1118,7 @@ function showResults() {
 
     document.getElementById("result-message").textContent = message;
     document.getElementById("result-subtitle").textContent = subtitle;
+    announce(`${message} ${subtitle}. Your final score is ${score} out of ${currentQuestions.length}`);
   }, 300);
 }
 
