@@ -36,15 +36,19 @@
           <p class="cred-subheading mt-2 text-sm">test your knowledge</p>
         </div>
 
-        <div class="tab-switcher flex mb-6">
+        <div class="tab-switcher flex mb-6" role="tablist">
           <button
             id="login-tab"
+            role="tab"
+            aria-selected="true"
             onclick="switchAuthTab('login')"
             class="tab-btn active flex-1 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider">
             Login
           </button>
           <button
             id="signup-tab"
+            role="tab"
+            aria-selected="false"
             onclick="switchAuthTab('signup')"
             class="tab-btn flex-1 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider">
             Sign Up
@@ -169,6 +173,7 @@
             <div id="occupation-grid" class="grid grid-cols-2 gap-2">
               <button
                 type="button"
+                aria-pressed="true"
                 onclick="selectOccupation('student')"
                 class="occupation-option selected rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
@@ -180,6 +185,7 @@
               </button>
               <button
                 type="button"
+                aria-pressed="false"
                 onclick="selectOccupation('professional')"
                 class="occupation-option rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
@@ -191,6 +197,7 @@
               </button>
               <button
                 type="button"
+                aria-pressed="false"
                 onclick="selectOccupation('educator')"
                 class="occupation-option rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
@@ -202,6 +209,7 @@
               </button>
               <button
                 type="button"
+                aria-pressed="false"
                 onclick="selectOccupation('other')"
                 class="occupation-option rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
@@ -312,21 +320,25 @@
             <label class="cred-label mb-3 block px-1">Questions</label>
             <div id="question-count-grid" class="grid grid-cols-4 gap-2">
               <button
+                aria-pressed="false"
                 onclick="setQuestionCount(5)"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 5
               </button>
               <button
+                aria-pressed="true"
                 onclick="setQuestionCount(10)"
                 class="cred-select-option active rounded-xl py-3 text-white/70 text-sm font-semibold">
                 10
               </button>
               <button
+                aria-pressed="false"
                 onclick="setQuestionCount(15)"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 15
               </button>
               <button
+                aria-pressed="false"
                 onclick="setQuestionCount(20)"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 20
