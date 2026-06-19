@@ -86,6 +86,16 @@ function showError(elementId, message) {
   el.classList.remove("hidden");
 }
 
+function announce(message) {
+  const announcer = document.getElementById("aria-announcer");
+  if (announcer) {
+    announcer.textContent = "";
+    setTimeout(() => {
+      announcer.textContent = message;
+    }, 100);
+  }
+}
+
 function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -972,6 +982,8 @@ function showQuestion() {
   answered = false;
   const question = currentQuestions[currentQuestion];
 
+  announce(`Question ${currentQuestion + 1} of ${currentQuestions.length}: ${question.question}`);
+
   document.getElementById("question-counter").textContent = `${
     currentQuestion + 1
   } / ${currentQuestions.length}`;
@@ -1015,6 +1027,8 @@ function selectAnswer(index, button) {
   answered = true;
 
   const question = currentQuestions[currentQuestion];
+  announce(index === question.correct ? `Correct! ${question.options[index]}` : `Incorrect. The correct answer was ${question.options[question.correct]}`);
+
   userAnswers[currentQuestion] = index;
 
   const buttons = document.querySelectorAll(".cred-option");
@@ -1101,6 +1115,7 @@ function showResults() {
 
     document.getElementById("result-message").textContent = message;
     document.getElementById("result-subtitle").textContent = subtitle;
+    announce(`Quiz complete. Your score is ${score} out of ${currentQuestions.length}. ${message} ${subtitle}`);
   }, 300);
 }
 
