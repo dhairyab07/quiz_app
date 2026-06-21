@@ -9,6 +9,7 @@
     <script src="script.js"></script>
   </head>
   <body class="min-h-screen flex items-center justify-center p-4 cred-bg">
+    <div id="aria-announcer" class="sr-only" aria-live="polite"></div>
     <div class="liquid-glass liquid-glass-1"></div>
     <div class="liquid-glass liquid-glass-2"></div>
     <div class="liquid-glass liquid-glass-3"></div>
@@ -313,22 +314,26 @@
             <div id="question-count-grid" class="grid grid-cols-4 gap-2">
               <button
                 onclick="setQuestionCount(5)"
-                class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
+                class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold"
+                aria-pressed="false">
                 5
               </button>
               <button
                 onclick="setQuestionCount(10)"
-                class="cred-select-option active rounded-xl py-3 text-white/70 text-sm font-semibold">
+                class="cred-select-option active rounded-xl py-3 text-white/70 text-sm font-semibold"
+                aria-pressed="true">
                 10
               </button>
               <button
                 onclick="setQuestionCount(15)"
-                class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
+                class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold"
+                aria-pressed="false">
                 15
               </button>
               <button
                 onclick="setQuestionCount(20)"
-                class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
+                class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold"
+                aria-pressed="false">
                 20
               </button>
             </div>
@@ -385,6 +390,10 @@
             <div
               id="progress-bar"
               class="cred-progress-fill h-full"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="10"
               style="width: 10%"></div>
           </div>
 
