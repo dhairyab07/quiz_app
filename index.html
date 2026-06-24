@@ -9,6 +9,7 @@
     <script src="script.js"></script>
   </head>
   <body class="min-h-screen flex items-center justify-center p-4 cred-bg">
+    <div id="aria-announcer" class="sr-only" aria-live="polite"></div>
     <div class="liquid-glass liquid-glass-1"></div>
     <div class="liquid-glass liquid-glass-2"></div>
     <div class="liquid-glass liquid-glass-3"></div>
@@ -313,21 +314,25 @@
             <div id="question-count-grid" class="grid grid-cols-4 gap-2">
               <button
                 onclick="setQuestionCount(5)"
+                aria-pressed="false"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 5
               </button>
               <button
                 onclick="setQuestionCount(10)"
+                aria-pressed="true"
                 class="cred-select-option active rounded-xl py-3 text-white/70 text-sm font-semibold">
                 10
               </button>
               <button
                 onclick="setQuestionCount(15)"
+                aria-pressed="false"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 15
               </button>
               <button
                 onclick="setQuestionCount(20)"
+                aria-pressed="false"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 20
               </button>
@@ -384,8 +389,13 @@
           <div class="cred-progress-track h-1 mb-8">
             <div
               id="progress-bar"
+              role="progressbar"
+              aria-label="Quiz progress"
+              aria-valuenow="0"
+              aria-valuemin="0"
+              aria-valuemax="100"
               class="cred-progress-fill h-full"
-              style="width: 10%"></div>
+              style="width: 0%"></div>
           </div>
 
           <div id="question-container">
