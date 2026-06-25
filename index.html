@@ -9,6 +9,7 @@
     <script src="script.js"></script>
   </head>
   <body class="min-h-screen flex items-center justify-center p-4 cred-bg">
+    <div id="aria-announcer" class="sr-only" aria-live="polite"></div>
     <div class="liquid-glass liquid-glass-1"></div>
     <div class="liquid-glass liquid-glass-2"></div>
     <div class="liquid-glass liquid-glass-3"></div>
@@ -169,7 +170,7 @@
             <div id="occupation-grid" class="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onclick="selectOccupation('student')"
+                onclick="selectOccupation(event, 'student')"
                 class="occupation-option selected rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
                   <span class="text-lg" aria-hidden="true">🎓</span>
@@ -180,7 +181,7 @@
               </button>
               <button
                 type="button"
-                onclick="selectOccupation('professional')"
+                onclick="selectOccupation(event, 'professional')"
                 class="occupation-option rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
                   <span class="text-lg" aria-hidden="true">💼</span>
@@ -191,7 +192,7 @@
               </button>
               <button
                 type="button"
-                onclick="selectOccupation('educator')"
+                onclick="selectOccupation(event, 'educator')"
                 class="occupation-option rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
                   <span class="text-lg" aria-hidden="true">👨‍🏫</span>
@@ -202,7 +203,7 @@
               </button>
               <button
                 type="button"
-                onclick="selectOccupation('other')"
+                onclick="selectOccupation(event, 'other')"
                 class="occupation-option rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
                   <span class="text-lg" aria-hidden="true">🌟</span>
@@ -312,22 +313,26 @@
             <label class="cred-label mb-3 block px-1">Questions</label>
             <div id="question-count-grid" class="grid grid-cols-4 gap-2">
               <button
-                onclick="setQuestionCount(5)"
+                onclick="setQuestionCount(event, 5)"
+                aria-pressed="false"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 5
               </button>
               <button
-                onclick="setQuestionCount(10)"
+                onclick="setQuestionCount(event, 10)"
+                aria-pressed="true"
                 class="cred-select-option active rounded-xl py-3 text-white/70 text-sm font-semibold">
                 10
               </button>
               <button
-                onclick="setQuestionCount(15)"
+                onclick="setQuestionCount(event, 15)"
+                aria-pressed="false"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 15
               </button>
               <button
-                onclick="setQuestionCount(20)"
+                onclick="setQuestionCount(event, 20)"
+                aria-pressed="false"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 20
               </button>
@@ -381,7 +386,12 @@
             >
           </div>
 
-          <div class="cred-progress-track h-1 mb-8">
+          <div
+            class="cred-progress-track h-1 mb-8"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="10">
             <div
               id="progress-bar"
               class="cred-progress-fill h-full"
