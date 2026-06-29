@@ -1,6 +1,16 @@
 let currentUser = null;
 let selectedOccupation = "student";
 
+function announce(message) {
+  const announcer = document.getElementById("aria-announcer");
+  if (announcer) {
+    announcer.textContent = "";
+    setTimeout(() => {
+      announcer.textContent = message;
+    }, 100);
+  }
+}
+
 function checkAuth() {
   const savedUser = localStorage.getItem("quizUser");
   if (savedUser) {
@@ -64,13 +74,20 @@ function togglePassword(inputId) {
   }
 }
 
-function selectOccupation(occupation) {
+function selectOccupation(occupation, event) {
   selectedOccupation = occupation;
   document.getElementById("signup-occupation").value = occupation;
   document
     .querySelectorAll(".occupation-option")
-    .forEach((btn) => btn.classList.remove("selected"));
-  event.currentTarget.classList.add("selected");
+    .forEach((btn) => {
+      btn.classList.remove("selected");
+      btn.setAttribute("aria-pressed", "false");
+    });
+  const target = event?.currentTarget || event?.target?.closest(".occupation-option");
+  if (target) {
+    target.classList.add("selected");
+    target.setAttribute("aria-pressed", "true");
+  }
 }
 
 function clearErrors() {
@@ -882,7 +899,7 @@ function initCategories() {
   const grid = document.getElementById("category-grid");
 
   let html = `
-      <button onclick="setCategory('all')" class="cred-select-option active rounded-xl p-3 text-left">
+      <button onclick="setCategory('all', event)" aria-pressed="true" class="cred-select-option active rounded-xl p-3 text-left">
           <div class="flex items-center gap-2">
               <span class="category-icon" aria-hidden="true">🎯</span>
               <span class="text-white/70 text-xs font-semibold">All</span>
@@ -893,7 +910,7 @@ function initCategories() {
   Object.keys(questionBank).forEach((key) => {
     const cat = questionBank[key];
     html += `
-          <button onclick="setCategory('${key}')" class="cred-select-option rounded-xl p-3 text-left">
+          <button onclick="setCategory('${key}', event)" aria-pressed="false" class="cred-select-option rounded-xl p-3 text-left">
               <div class="flex items-center gap-2">
                   <span class="category-icon" aria-hidden="true">${cat.icon}</span>
                   <span class="text-white/70 text-xs font-semibold">${cat.name}</span>
@@ -906,21 +923,33 @@ function initCategories() {
   updateQuizInfo();
 }
 
-function setCategory(category) {
+function setCategory(category, event) {
   selectedCategory = category;
   document
     .querySelectorAll("#category-grid .cred-select-option")
-    .forEach((btn) => btn.classList.remove("active"));
-  event.currentTarget.classList.add("active");
+    .forEach((btn) => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
+    });
+  if (event?.currentTarget) {
+    event.currentTarget.classList.add("active");
+    event.currentTarget.setAttribute("aria-pressed", "true");
+  }
   updateQuizInfo();
 }
 
-function setQuestionCount(count) {
+function setQuestionCount(count, event) {
   selectedQuestionCount = count;
   document
     .querySelectorAll("#question-count-grid .cred-select-option")
-    .forEach((btn) => btn.classList.remove("active"));
-  event.currentTarget.classList.add("active");
+    .forEach((btn) => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
+    });
+  if (event?.currentTarget) {
+    event.currentTarget.classList.add("active");
+    event.currentTarget.setAttribute("aria-pressed", "true");
+  }
   document.getElementById("selected-count").textContent = count;
   updateQuizInfo();
 }
@@ -971,17 +1000,25 @@ function startQuiz() {
 function showQuestion() {
   answered = false;
   const question = currentQuestions[currentQuestion];
+  const progress = ((currentQuestion + 1) / currentQuestions.length) * 100;
 
   document.getElementById("question-counter").textContent = `${
     currentQuestion + 1
   } / ${currentQuestions.length}`;
-  document.getElementById("progress-bar").style.width = `${
-    ((currentQuestion + 1) / currentQuestions.length) * 100
-  }%`;
+  document.getElementById("progress-bar").style.width = `${progress}%`;
+  const track = document.querySelector(".cred-progress-track");
+  if (track) track.setAttribute("aria-valuenow", Math.round(progress));
+
   document.getElementById("question-text").textContent = question.question;
   document.getElementById(
     "category-badge"
   ).textContent = `${question.icon} ${question.category}`;
+
+  announce(
+    `Question ${currentQuestion + 1} of ${currentQuestions.length}: ${
+      question.question
+    }`
+  );
 
   const optionsContainer = document.getElementById("options-container");
   optionsContainer.innerHTML = "";
@@ -1029,6 +1066,11 @@ function selectAnswer(index, button) {
   if (index === question.correct) {
     score++;
     document.getElementById("score-display").textContent = score;
+    announce(`Correct! ${question.options[index]}`);
+  } else {
+    announce(
+      `Incorrect. The correct answer was ${question.options[question.correct]}`
+    );
   }
 
   document.getElementById("next-btn").classList.remove("hidden");
@@ -1101,6 +1143,7 @@ function showResults() {
 
     document.getElementById("result-message").textContent = message;
     document.getElementById("result-subtitle").textContent = subtitle;
+    announce(`Quiz complete. Final score: ${score} out of ${currentQuestions.length}. ${message} ${subtitle}`);
   }, 300);
 }
 
