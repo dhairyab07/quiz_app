@@ -1,6 +1,16 @@
 let currentUser = null;
 let selectedOccupation = "student";
 
+function announce(message) {
+  const announcer = document.getElementById("aria-announcer");
+  if (announcer) {
+    announcer.textContent = "";
+    setTimeout(() => {
+      announcer.textContent = message;
+    }, 100);
+  }
+}
+
 function checkAuth() {
   const savedUser = localStorage.getItem("quizUser");
   if (savedUser) {
@@ -41,12 +51,16 @@ function switchAuthTab(tab) {
 
   if (tab === "login") {
     loginTab.classList.add("active");
+    loginTab.setAttribute("aria-selected", "true");
     signupTab.classList.remove("active");
+    signupTab.setAttribute("aria-selected", "false");
     loginForm.classList.remove("hidden");
     signupForm.classList.add("hidden");
   } else {
     signupTab.classList.add("active");
+    signupTab.setAttribute("aria-selected", "true");
     loginTab.classList.remove("active");
+    loginTab.setAttribute("aria-selected", "false");
     signupForm.classList.remove("hidden");
     loginForm.classList.add("hidden");
   }
@@ -69,8 +83,12 @@ function selectOccupation(occupation) {
   document.getElementById("signup-occupation").value = occupation;
   document
     .querySelectorAll(".occupation-option")
-    .forEach((btn) => btn.classList.remove("selected"));
+    .forEach((btn) => {
+      btn.classList.remove("selected");
+      btn.setAttribute("aria-pressed", "false");
+    });
   event.currentTarget.classList.add("selected");
+  event.currentTarget.setAttribute("aria-pressed", "true");
 }
 
 function clearErrors() {
@@ -882,7 +900,7 @@ function initCategories() {
   const grid = document.getElementById("category-grid");
 
   let html = `
-      <button onclick="setCategory('all')" class="cred-select-option active rounded-xl p-3 text-left">
+      <button onclick="setCategory('all')" aria-pressed="true" class="cred-select-option active rounded-xl p-3 text-left">
           <div class="flex items-center gap-2">
               <span class="category-icon" aria-hidden="true">🎯</span>
               <span class="text-white/70 text-xs font-semibold">All</span>
@@ -893,7 +911,7 @@ function initCategories() {
   Object.keys(questionBank).forEach((key) => {
     const cat = questionBank[key];
     html += `
-          <button onclick="setCategory('${key}')" class="cred-select-option rounded-xl p-3 text-left">
+          <button onclick="setCategory('${key}')" aria-pressed="false" class="cred-select-option rounded-xl p-3 text-left">
               <div class="flex items-center gap-2">
                   <span class="category-icon" aria-hidden="true">${cat.icon}</span>
                   <span class="text-white/70 text-xs font-semibold">${cat.name}</span>
@@ -910,8 +928,12 @@ function setCategory(category) {
   selectedCategory = category;
   document
     .querySelectorAll("#category-grid .cred-select-option")
-    .forEach((btn) => btn.classList.remove("active"));
+    .forEach((btn) => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
+    });
   event.currentTarget.classList.add("active");
+  event.currentTarget.setAttribute("aria-pressed", "true");
   updateQuizInfo();
 }
 
@@ -919,8 +941,12 @@ function setQuestionCount(count) {
   selectedQuestionCount = count;
   document
     .querySelectorAll("#question-count-grid .cred-select-option")
-    .forEach((btn) => btn.classList.remove("active"));
+    .forEach((btn) => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
+    });
   event.currentTarget.classList.add("active");
+  event.currentTarget.setAttribute("aria-pressed", "true");
   document.getElementById("selected-count").textContent = count;
   updateQuizInfo();
 }
@@ -983,6 +1009,12 @@ function showQuestion() {
     "category-badge"
   ).textContent = `${question.icon} ${question.category}`;
 
+  announce(
+    `Question ${currentQuestion + 1} of ${currentQuestions.length}: ${
+      question.question
+    }`
+  );
+
   const optionsContainer = document.getElementById("options-container");
   optionsContainer.innerHTML = "";
 
@@ -1029,6 +1061,9 @@ function selectAnswer(index, button) {
   if (index === question.correct) {
     score++;
     document.getElementById("score-display").textContent = score;
+    announce(`Correct! ${question.options[index]}`);
+  } else {
+    announce(`Incorrect. The correct answer was ${question.options[question.correct]}`);
   }
 
   document.getElementById("next-btn").classList.remove("hidden");
@@ -1101,6 +1136,7 @@ function showResults() {
 
     document.getElementById("result-message").textContent = message;
     document.getElementById("result-subtitle").textContent = subtitle;
+    announce(`Quiz complete. Final score: ${score} out of ${currentQuestions.length}. ${message} ${subtitle}`);
   }, 300);
 }
 
