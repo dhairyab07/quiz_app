@@ -9,6 +9,7 @@
     <script src="script.js"></script>
   </head>
   <body class="min-h-screen flex items-center justify-center p-4 cred-bg">
+    <div id="aria-announcer" class="sr-only" aria-live="polite"></div>
     <div class="liquid-glass liquid-glass-1"></div>
     <div class="liquid-glass liquid-glass-2"></div>
     <div class="liquid-glass liquid-glass-3"></div>
@@ -36,16 +37,20 @@
           <p class="cred-subheading mt-2 text-sm">test your knowledge</p>
         </div>
 
-        <div class="tab-switcher flex mb-6">
+        <div class="tab-switcher flex mb-6" role="tablist">
           <button
             id="login-tab"
-            onclick="switchAuthTab('login')"
+            role="tab"
+            aria-selected="true"
+            onclick="switchAuthTab('login', event)"
             class="tab-btn active flex-1 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider">
             Login
           </button>
           <button
             id="signup-tab"
-            onclick="switchAuthTab('signup')"
+            role="tab"
+            aria-selected="false"
+            onclick="switchAuthTab('signup', event)"
             class="tab-btn flex-1 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider">
             Sign Up
           </button>
@@ -169,7 +174,8 @@
             <div id="occupation-grid" class="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onclick="selectOccupation('student')"
+                aria-pressed="true"
+                onclick="selectOccupation('student', event)"
                 class="occupation-option selected rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
                   <span class="text-lg" aria-hidden="true">🎓</span>
@@ -180,7 +186,8 @@
               </button>
               <button
                 type="button"
-                onclick="selectOccupation('professional')"
+                aria-pressed="false"
+                onclick="selectOccupation('professional', event)"
                 class="occupation-option rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
                   <span class="text-lg" aria-hidden="true">💼</span>
@@ -191,7 +198,8 @@
               </button>
               <button
                 type="button"
-                onclick="selectOccupation('educator')"
+                aria-pressed="false"
+                onclick="selectOccupation('educator', event)"
                 class="occupation-option rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
                   <span class="text-lg" aria-hidden="true">👨‍🏫</span>
@@ -202,7 +210,8 @@
               </button>
               <button
                 type="button"
-                onclick="selectOccupation('other')"
+                aria-pressed="false"
+                onclick="selectOccupation('other', event)"
                 class="occupation-option rounded-xl py-3 px-4 text-left">
                 <div class="flex items-center gap-2">
                   <span class="text-lg" aria-hidden="true">🌟</span>
@@ -312,22 +321,26 @@
             <label class="cred-label mb-3 block px-1">Questions</label>
             <div id="question-count-grid" class="grid grid-cols-4 gap-2">
               <button
-                onclick="setQuestionCount(5)"
+                aria-pressed="false"
+                onclick="setQuestionCount(5, event)"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 5
               </button>
               <button
-                onclick="setQuestionCount(10)"
+                aria-pressed="true"
+                onclick="setQuestionCount(10, event)"
                 class="cred-select-option active rounded-xl py-3 text-white/70 text-sm font-semibold">
                 10
               </button>
               <button
-                onclick="setQuestionCount(15)"
+                aria-pressed="false"
+                onclick="setQuestionCount(15, event)"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 15
               </button>
               <button
-                onclick="setQuestionCount(20)"
+                aria-pressed="false"
+                onclick="setQuestionCount(20, event)"
                 class="cred-select-option rounded-xl py-3 text-white/70 text-sm font-semibold">
                 20
               </button>
